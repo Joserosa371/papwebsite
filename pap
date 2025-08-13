@@ -1,0 +1,1061 @@
+
+VITE_SITE_NAME=Port Arthur Planter Provisions
+VITE_DOMAIN=https://portarthurplanters.com
+VITE_PHONE=8507438960
+VITE_EMAIL=joserosa@portarthurplanters.com
+VITE_FORMSPREE=https://formspree.io/f/mrbldgkw
+VITE_ADMIN_PASS=changeme
+VITE_JWT_SECRET=devsecret
+VITE_GA_ID=G-XXXXXXXXXX
+
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Port Arthur Planter Provisions | Custom Raised Garden Planter Boxes</title>
+    <meta name="description" content="Custom raised garden planter boxes built in Port Arthur, TX. Shop cedar, redwood, and composite planters in multiple sizes. Local delivery.">
+    <meta name="keywords" content="planter boxes, Port Arthur planters, raised beds, cedar planters, garden boxes, Texas planters">
+    <meta name="theme-color" content="#14532d">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+
+{
+  "name": "papwebsite",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.22.3",
+    "react-helmet-async": "^2.0.4",
+    "qrcode": "^1.5.3",
+    "jspdf": "^2.5.1"
+  },
+  "devDependencies": {
+    "vite": "^5.0.10",
+    "@vitejs/plugin-react": "^4.2.1"
+  }
+}
+
+# PAP Website (Port Arthur Planter Provisions)
+
+A fast React (Vite) storefront with configurator, blog/FAQ, gallery, cart, order tracking, and Formspree email.
+
+## Quick Start
+```bash
+npm i
+cp .env.example .env
+npm run dev
+```
+
+- Visit http://localhost:5173
+- Admin: http://localhost:5173/admin (password = VITE_ADMIN_PASS from `.env`)
+- Configurator: http://localhost:5173/customize
+
+## Deploy to Vercel
+- Import this repo in Vercel
+- Build: `npm run build`
+- Output dir: `dist`
+- Add env vars in Vercel Project Settings:
+  - VITE_SITE_NAME = Port Arthur Planter Provisions
+  - VITE_DOMAIN = https://portarthurplanters.com
+  - VITE_PHONE = 8507438960
+  - VITE_EMAIL = joserosa@portarthurplanters.com
+  - VITE_FORMSPREE = https://formspree.io/f/mrbldgkw
+  - VITE_ADMIN_PASS = your-password
+  - VITE_JWT_SECRET = long-random-string
+  - VITE_GA_ID = G-XXXXXXXXXX (Google Analytics 4)
+- Add domain in Vercel, then in Google Domains set:
+  - A @ → 76.76.21.21
+  - CNAME www → cname.vercel-dns.com
+
+## Notes
+- Order tracking API is demo-only (ephemeral). Use a DB for production.
+- Images are placeholders; replace with real photos in `/src/assets` or Admin.
+
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "index.html",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "dist"
+      }
+    },
+    {
+      "src": "api/**/*.js",
+      "use": "@vercel/node"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "/api/$1"
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
+    }
+  ]
+}
+
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [react()],
+})
+
+export default async function handler(req, res) {
+  return res.status(200).json({ ok: true, service: "papwebsite-api", time: new Date().toISOString() });
+}
+
+
+let orders = {}; // Warning: resets on cold start (demo only)
+
+export default async function handler(req, res) {
+  if (req.method === "POST") {
+    const body = req.body || {};
+    const id = body.id || Math.random().toString(36).slice(2,8);
+    orders[id] = {
+      id,
+      email: body.email || "",
+      status: body.status || "Pending",
+      eta: body.eta || null,
+      updatedAt: new Date().toISOString()
+    };
+    return res.status(200).json(orders[id]);
+  }
+  if (req.method === "GET") {
+    const { id, email } = req.query;
+    const match = orders[id] || Object.values(orders).find(o => o.email === email);
+    if (!match) return res.status(404).json({ error: "Not found" });
+    return res.status(200).json(match);
+  }
+  return res.status(405).json({ error: "Method not allowed" });
+}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="12" fill="#14532d"/>
+  <path d="M16 40h32l-4 8H20l-4-8z" fill="#eab308"/>
+  <rect x="20" y="20" width="24" height="16" rx="3" fill="#22c55e" stroke="#064e3b" stroke-width="2"/>
+</svg>
+User-agent: *
+Allow: /
+Sitemap: https://portarthurplanters.com/sitemap.xml
+
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://portarthurplanters.com/</loc></url>
+  <url><loc>https://portarthurplanters.com/shop</loc></url>
+  <url><loc>https://portarthurplanters.com/customize</loc></url>
+  <url><loc>https://portarthurplanters.com/gallery</loc></url>
+  <url><loc>https://portarthurplanters.com/blog</loc></url>
+  <url><loc>https://portarthurplanters.com/faq</loc></url>
+  <url><loc>https://portarthurplanters.com/contact</loc></url>
+  <url><loc>https://portarthurplanters.com/track</loc></url>
+</urlset>
+
+import React, { useEffect, useState } from 'react'
+import { Routes, Route, Link, useLocation } from 'react-router-dom'
+import { Helmet } from 'react-helmet-async'
+import Home from './pages/Home.jsx'
+import Shop from './pages/Shop.jsx'
+import Configurator from './pages/Configurator.jsx'
+import Blog from './pages/Blog.jsx'
+import Post from './pages/Post.jsx'
+import Gallery from './pages/Gallery.jsx'
+import Contact from './pages/Contact.jsx'
+import FAQ from './pages/FAQ.jsx'
+import Admin from './pages/Admin.jsx'
+import OrderTracking from './pages/OrderTracking.jsx'
+import ThankYou from './pages/ThankYou.jsx'
+import Cart from './pages/Cart.jsx'
+import { cart, settingsStore, productsStore } from './utils/storage.js'
+import productsSeed from './data/products.json'
+import faqsSeed from './data/faqs.json'
+import blogsSeed from './data/blogs.json'
+
+const SITE_NAME = import.meta.env.VITE_SITE_NAME || 'Port Arthur Planter Provisions'
+const PHONE = import.meta.env.VITE_PHONE || '8507438960'
+const EMAIL = import.meta.env.VITE_EMAIL || 'joserosa@portarthurplanters.com'
+
+function Brand(){
+  return <Link className="brand" to="/">
+    <svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="12" fill="#14532d"/><path d="M16 40h32l-4 8H20l-4-8z" fill="#eab308"/><rect x="20" y="20" width="24" height="16" rx="3" fill="#22c55e" stroke="#064e3b" strokeWidth="2"/></svg>
+    {SITE_NAME}
+  </Link>
+}
+
+function Header(){
+  const [openQuote,setOpenQuote]=useState(false)
+  const [offer,setOffer]=useState('🌱 Limited Time: Get 10% Off All Planter Boxes – Order Today!')
+  return <header>
+    <div className="topbar">{offer}</div>
+    <div className="container nav">
+      <Brand/>
+      <nav style={{display:'flex',gap:10,alignItems:'center'}}>
+        <Link to="/shop">Shop</Link>
+        <Link to="/customize">Configurator</Link>
+        <Link to="/gallery">Gallery</Link>
+        <Link to="/blog">Blog</Link>
+        <Link to="/faq">FAQ</Link>
+        <Link to="/contact">Contact</Link>
+        <Link to="/track">Track Order</Link>
+        <Link to="/cart" aria-label="Cart">🛒</Link>
+      </nav>
+    </div>
+    <button className="mobile-call" onClick={()=>window.location.href=`tel:${PHONE}`}>📞 Call</button>
+    <button className="floating-quote" onClick={()=>setOpenQuote(true)}>💬 Request a Quote</button>
+    {openQuote && <QuoteModal onClose={()=>setOpenQuote(false)} />}
+  </header>
+}
+
+function QuoteModal({onClose}){
+  const FORMSPREE = import.meta.env.VITE_FORMSPREE || ''
+  return <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal" onClick={e=>e.stopPropagation()}>
+      <h3>Request a Custom Quote</h3>
+      <form method="POST" action={FORMSPREE}>
+        <input type="hidden" name="_subject" value="Quote Request from Site" />
+        <label>Name<input name="name" required/></label>
+        <label>Email<input type="email" name="email" required/></label>
+        <label>Phone<input name="phone" /></label>
+        <label>Project Details<textarea name="details" rows="4" placeholder="Dimensions, material, color, delivery location"></textarea></label>
+        <button className="btn" type="submit">Send Request</button>
+        <button className="btn secondary" type="button" onClick={onClose} style={{marginLeft:8}}>Close</button>
+        <input type="hidden" name="_next" value="/thank-you"/>
+      </form>
+    </div>
+  </div>
+}
+
+function Footer(){
+  return <footer className="footer">
+    <div className="container grid grid-3">
+      <div><h3>{SITE_NAME}</h3><p>Custom raised planter boxes handcrafted in Port Arthur, TX.</p><p>📞 <a href={`tel:${PHONE}`}>{PHONE}</a><br/>📧 <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p></div>
+      <div><h4>Shop</h4><p><Link to="/shop">All Products</Link><br/><Link to="/customize">Configurator</Link><br/><Link to="/track">Order Tracking</Link></p></div>
+      <div><h4>Visit</h4><p>Serving Port Arthur, TX and surrounding areas.</p><p>© {new Date().getFullYear()} {SITE_NAME}</p></div>
+    </div>
+  </footer>
+}
+
+function ScrollToTop(){
+  const { pathname } = useLocation()
+  useEffect(()=>{
+      injectGA(import.meta.env.VITE_GA_ID);
+ window.scrollTo(0,0) },[pathname])
+  return null
+}
+
+import { injectGA } from './ga.js'
+
+  export default function App(){
+  // seed products/settings only once
+  useEffect(()=>{
+      injectGA(import.meta.env.VITE_GA_ID);
+
+    if(!productsStore.get()) productsStore.set({ products: (await import('./data/products.json')).default })
+    if(!settingsStore.get()) settingsStore.set({ blogs:(await import('./data/blogs.json')).default, faqs:(await import('./data/faqs.json')).default })
+  },[])
+
+  return <>
+    <Helmet>
+      <link rel="canonical" href={import.meta.env.VITE_DOMAIN || 'https://portarthurplanters.com'} />
+    </Helmet>
+    <ScrollToTop/>
+    <Header/>
+    <Routes>
+      <Route path="/" element={<Home/>}/>
+      <Route path="/shop" element={<Shop/>}/>
+      <Route path="/customize" element={<Configurator/>}/>
+      <Route path="/gallery" element={<Gallery/>}/>
+      <Route path="/blog" element={<Blog/>}/>
+      <Route path="/blog/:slug" element={<Post/>}/>
+      <Route path="/faq" element={<FAQ/>}/>
+      <Route path="/contact" element={<Contact/>}/>
+      <Route path="/track" element={<OrderTracking/>}/>
+      <Route path="/thank-you" element={<ThankYou/>}/>
+      <Route path="/admin" element={<Admin/>}/>
+      <Route path="/cart" element={<Cart/>}/>
+    </Routes>
+    <Footer/>
+  </>
+}
+
+
+export function injectGA(measurementId){
+  if(!measurementId) return;
+  if(document.getElementById('ga-script')) return;
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+  s.id = 'ga-script';
+  document.head.appendChild(s);
+  const s2 = document.createElement('script');
+  s2.innerHTML = `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '${measurementId}');`;
+  document.head.appendChild(s2);
+}
+
+
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import { HelmetProvider } from 'react-helmet-async'
+import { BrowserRouter } from 'react-router-dom'
+import App from './App.jsx'
+import './styles.css'
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <HelmetProvider>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </HelmetProvider>
+  </React.StrictMode>
+)
+
+
+:root{
+  --green:#14532d;
+  --green-2:#166534;
+  --accent:#22c55e;
+  --gold:#eab308;
+  --bg:#f7faf7;
+  --text:#0b1720;
+}
+*{box-sizing:border-box}
+html,body,#root{height:100%}
+body{margin:0;font-family:Inter, ui-sans-serif, system-ui, Arial, sans-serif;background:var(--bg);color:var(--text)}
+a{color:inherit;text-decoration:none}
+.container{max-width:1100px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid #eee;z-index:20}
+.topbar{background:var(--green);color:#fff;font-size:14px;text-align:center;padding:6px}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:12px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--green)}
+.brand svg{width:28px;height:28px}
+.nav a{padding:8px 10px;border-radius:10px}
+.nav a:hover{background:#f0f7f2}
+.hero{position:relative;overflow:hidden;background:#0f1f14;color:#fff}
+.hero-slide{position:relative;min-height:58vh;display:flex;align-items:center}
+.hero-slide .overlay{position:absolute;inset:0;background:linear-gradient(90deg, rgba(0,0,0,.6), rgba(0,0,0,.2))}
+.hero-slide .content{position:relative;z-index:1;padding:40px}
+.btn{background:var(--green);color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:600;cursor:pointer}
+.btn.secondary{background:var(--gold);color:#1a1a1a}
+.grid{display:grid;gap:16px}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.card{background:#fff;border:1px solid #eee;border-radius:16px;overflow:hidden}
+.card .body{padding:14px}
+.footer{background:#0c1810;color:#dfe7e1;padding:32px 0;margin-top:40px}
+.floating-quote{position:fixed;right:16px;bottom:16px;background:var(--green);color:#fff;border-radius:999px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:50}
+.mobile-call{display:none}
+@media (max-width:760px){
+  .grid-3{grid-template-columns:1fr}
+  .grid-2{grid-template-columns:1fr}
+  .mobile-call{display:block;position:fixed;right:16px;bottom:80px;background:var(--gold);color:#1a1a1a;border-radius:999px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:50}
+}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:60}
+.modal{background:#fff;border-radius:16px;max-width:520px;width:92%;padding:20px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #dfe7e1;border-radius:10px;margin:8px 0}
+label{font-size:14px;color:#274236}
+.badge{display:inline-block;background:#e6f5ea;color:#14532d;padding:4px 8px;border-radius:999px;font-size:12px}
+.mini-steps{display:flex;gap:8px;margin:8px 0}
+.mini-steps span{flex:1;height:6px;background:#eee;border-radius:999px}
+.mini-steps span.active{background:var(--accent)}
+.map-embed{border:0;width:100%;height:340px;border-radius:12px}
+.svg-box{width:100%;height:260px;background:linear-gradient(#fdfdfd,#f4faf5);display:flex;align-items:center;justify-content:center;border:1px solid #eee;border-radius:12px}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#7c4a21"/><stop offset="1" stop-color="#c28c5b"/></linearGradient></defs>
+  <rect width="1200" height="800" fill="url(#g)"/>
+  <g fill="rgba(255,255,255,.9)">
+    <rect x="300" y="420" width="600" height="180" rx="12"/>
+    <rect x="280" y="600" width="640" height="40" rx="12"/>
+  </g>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#8b5a2b"/><stop offset="1" stop-color="#d5a273"/></linearGradient></defs>
+  <rect width="1200" height="800" fill="url(#g)"/>
+  <g fill="rgba(255,255,255,.9)">
+    <rect x="300" y="420" width="600" height="180" rx="12"/>
+    <rect x="280" y="600" width="640" height="40" rx="12"/>
+  </g>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#2f2f2f"/><stop offset="1" stop-color="#5a5a5a"/></linearGradient></defs>
+  <rect width="1200" height="800" fill="url(#g)"/>
+  <g fill="rgba(255,255,255,.9)">
+    <rect x="300" y="420" width="600" height="180" rx="12"/>
+    <rect x="280" y="600" width="640" height="40" rx="12"/>
+  </g>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#194f2b"/><stop offset="1" stop-color="#2ea04e"/></linearGradient></defs>
+  <rect width="1200" height="800" fill="url(#g)"/>
+  <g fill="rgba(255,255,255,.9)">
+    <rect x="300" y="420" width="600" height="180" rx="12"/>
+    <rect x="280" y="600" width="640" height="40" rx="12"/>
+  </g>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#0e3c22"/><stop offset="1" stop-color="#1b6e3d"/></linearGradient></defs>
+  <rect width="1200" height="800" fill="url(#g)"/>
+  <g fill="rgba(255,255,255,.9)">
+    <rect x="300" y="420" width="600" height="180" rx="12"/>
+    <rect x="280" y="600" width="640" height="40" rx="12"/>
+  </g>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#123524"/><stop offset="1" stop-color="#22784a"/></linearGradient></defs>
+  <rect width="1200" height="800" fill="url(#g)"/>
+  <g fill="rgba(255,255,255,.9)">
+    <rect x="300" y="420" width="600" height="180" rx="12"/>
+    <rect x="280" y="600" width="640" height="40" rx="12"/>
+  </g>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#e4e7eb"/></linearGradient></defs>
+  <rect width="1200" height="800" fill="url(#g)"/>
+  <g fill="rgba(255,255,255,.9)">
+    <rect x="300" y="420" width="600" height="180" rx="12"/>
+    <rect x="280" y="600" width="640" height="40" rx="12"/>
+  </g>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#7b2e2e"/><stop offset="1" stop-color="#c86245"/></linearGradient></defs>
+  <rect width="1200" height="800" fill="url(#g)"/>
+  <g fill="rgba(255,255,255,.9)">
+    <rect x="300" y="420" width="600" height="180" rx="12"/>
+    <rect x="280" y="600" width="640" height="40" rx="12"/>
+  </g>
+</svg>[
+  {
+    "slug": "planter-care-cedar",
+    "title": "Cedar Planter Care: Keep It Beautiful",
+    "excerpt": "Simple steps to extend the life of cedar planters in Texas weather.",
+    "content": "Cedar is naturally rot resistant. Clean seasonally, re-seal annually with a plant-safe oil, and elevate your box off standing water."
+  },
+  {
+    "slug": "best-soil-mix",
+    "title": "The Best Soil Mix for Raised Planter Boxes",
+    "excerpt": "Soil recipe for vigorous growth in raised planters.",
+    "content": "Blend 40% compost, 40% high-quality garden soil, 20% perlite or coarse sand. Top up each season with compost."
+  },
+  {
+    "slug": "design-ideas",
+    "title": "Design Ideas: Transform Your Patio with Planters",
+    "excerpt": "Create zones, add privacy, and bring color to small spaces.",
+    "content": "Group planters by height, mix textures (cedar, composite), and use trellises for vertical interest."
+  }
+]
+[
+  {
+    "q": "Do you deliver in Port Arthur?",
+    "a": "Yes. We deliver locally around Port Arthur, TX and nearby areas. Delivery fee is calculated at checkout."
+  },
+  {
+    "q": "What materials do you use?",
+    "a": "We offer Cedar, Redwood, Composite, and Painted finishes. All fasteners are exterior-grade."
+  },
+  {
+    "q": "Can I request custom sizes?",
+    "a": "Yes! Use the Customizer or the Request a Quote button to send your dimensions."
+  }
+]
+[
+  {
+    "id": "cedar-small",
+    "name": "Cedar Planter Box \u2014 Small",
+    "price": 129,
+    "width": 24,
+    "length": 36,
+    "height": 18,
+    "material": "Cedar",
+    "color": "Natural",
+    "image": "/assets/cedar1.webp",
+    "category": "Cedar"
+  },
+  {
+    "id": "cedar-medium",
+    "name": "Cedar Planter Box \u2014 Medium",
+    "price": 189,
+    "width": 24,
+    "length": 48,
+    "height": 24,
+    "material": "Cedar",
+    "color": "Natural",
+    "image": "/assets/cedar2.webp",
+    "category": "Cedar"
+  },
+  {
+    "id": "redwood-large",
+    "name": "Redwood Planter \u2014 Large",
+    "price": 279,
+    "width": 30,
+    "length": 60,
+    "height": 24,
+    "material": "Redwood",
+    "color": "Natural",
+    "image": "/assets/redwood1.webp",
+    "category": "Redwood"
+  },
+  {
+    "id": "composite-modern",
+    "name": "Composite Modern Planter",
+    "price": 349,
+    "width": 24,
+    "length": 48,
+    "height": 24,
+    "material": "Composite",
+    "color": "Charcoal",
+    "image": "/assets/composite1.webp",
+    "category": "Composite"
+  },
+  {
+    "id": "painted-white",
+    "name": "Painted Planter \u2014 White",
+    "price": 229,
+    "width": 24,
+    "length": 48,
+    "height": 24,
+    "material": "Painted",
+    "color": "White",
+    "image": "/assets/painted1.webp",
+    "category": "Painted"
+  }
+]
+[
+  {
+    "name": "Renee",
+    "text": "Beautiful workmanship. The cedar smells amazing and the box is solid!",
+    "location": "Port Arthur, TX"
+  },
+  {
+    "name": "Marcus",
+    "text": "Fast delivery and the custom size fit my patio perfectly.",
+    "location": "Nederland, TX"
+  },
+  {
+    "name": "Ivy",
+    "text": "Love the painted finish \u2014 clean and modern.",
+    "location": "Beaumont, TX"
+  }
+]
+import React, { useEffect, useState } from 'react'
+import { productsStore, settingsStore } from '../utils/storage.js'
+
+export default function Admin(){
+  const [auth,setAuth]=useState(false)
+  const [pass,setPass]=useState('')
+  const ADMIN_PASS = import.meta.env.VITE_ADMIN_PASS || 'changeme'
+
+  const [products,setProducts]=useState(()=>productsStore.get()?.products||[])
+  const [settings,setSettings]=useState(()=>settingsStore.get()||{blogs:[],faqs:[]})
+
+  const login = () => { if(pass===ADMIN_PASS){ setAuth(true)} else { alert('Wrong password') } }
+  useEffect(()=>{ productsStore.set({products}); },[products])
+  useEffect(()=>{ settingsStore.set(settings); },[settings])
+
+  if(!auth) return <div className="container" style={{padding:'24px 0'}}>
+    <h1>Admin</h1>
+    <input placeholder="Password" type="password" value={pass} onChange={e=>setPass(e.target.value)} />
+    <button className="btn" onClick={login}>Login</button>
+    <p style={{opacity:.7,marginTop:8}}>Tip: set VITE_ADMIN_PASS in your .env on Vercel.</p>
+  </div>
+
+  const addProduct = () => setProducts(p=>[...p,{id:Date.now().toString(36), name:'New Planter', price:199, width:24,length:48,height:24,material:'Cedar',color:'Natural', image:'/src/assets/hero1.svg', category:'Cedar'}])
+  const saveField = (i,key,val) => setProducts(p=>p.map((it,ix)=>ix===i?{...it,[key]:val}:it))
+  const remove = i => setProducts(p=>p.filter((_,ix)=>ix!==i))
+
+  return <div className="container" style={{padding:'24px 0'}}>
+    <h1>Admin Panel</h1>
+    <h3>Products</h3>
+    <button className="btn" onClick={addProduct}>Add Product</button>
+    {products.map((p,i)=>(
+      <div key={i} className="card" style={{marginTop:12}}><div className="body">
+        <input value={p.name} onChange={e=>saveField(i,'name',e.target.value)} />
+        <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+          <input type="number" value={p.price} onChange={e=>saveField(i,'price',parseFloat(e.target.value||'0'))} />
+          <input placeholder="Material" value={p.material} onChange={e=>saveField(i,'material',e.target.value)} />
+          <input placeholder="Color" value={p.color} onChange={e=>saveField(i,'color',e.target.value)} />
+          <input placeholder="Image URL" value={p.image} onChange={e=>saveField(i,'image',e.target.value)} />
+        </div>
+        <button className="btn" onClick={()=>remove(i)}>Delete</button>
+      </div></div>
+    ))}
+
+    <h3 style={{marginTop:24}}>Blog Posts</h3>
+    <button className="btn" onClick={()=>setSettings(s=>({...s,blogs:[...s.blogs,{slug:Date.now().toString(36),title:'New Post',excerpt:'',content:''}]}))}>Add Post</button>
+    {settings.blogs?.map((b,bi)=>(
+      <div key={b.slug} className="card" style={{marginTop:12}}><div className="body">
+        <input value={b.title} onChange={e=>setSettings(s=>{const x=[...s.blogs]; x[bi]={...x[bi],title:e.target.value}; return {...s,blogs:x}})} />
+        <input placeholder="slug" value={b.slug} onChange={e=>setSettings(s=>{const x=[...s.blogs]; x[bi]={...x[bi],slug:e.target.value}; return {...s,blogs:x}})} />
+        <textarea rows="3" value={b.excerpt} onChange={e=>setSettings(s=>{const x=[...s.blogs]; x[bi]={...x[bi],excerpt:e.target.value}; return {...s,blogs:x}})} />
+        <textarea rows="5" value={b.content} onChange={e=>setSettings(s=>{const x=[...s.blogs]; x[bi]={...x[bi],content:e.target.value}; return {...s,blogs:x}})} />
+      </div></div>
+    ))}
+
+    <h3 style={{marginTop:24}}>FAQs</h3>
+    <button className="btn" onClick={()=>setSettings(s=>({...s,faqs:[...s.faqs,{q:'New question',a:'Answer'}]}))}>Add FAQ</button>
+    {settings.faqs?.map((f,fi)=>(
+      <div key={fi} className="card" style={{marginTop:12}}><div className="body">
+        <input value={f.q} onChange={e=>setSettings(s=>{const x=[...s.faqs]; x[fi]={...x[fi],q:e.target.value}; return {...s,faqs:x}})} />
+        <textarea rows="3" value={f.a} onChange={e=>setSettings(s=>{const x=[...s.faqs]; x[fi]={...x[fi],a:e.target.value}; return {...s,faqs:x}})} />
+      </div></div>
+    ))}
+  </div>
+}
+
+
+import React from 'react'
+import { Link } from 'react-router-dom'
+import blogs from '../data/blogs.json'
+
+export default function Blog(){
+  return <div className="container" style={{padding:'24px 0'}}>
+    <h1>Garden Tips & Ideas</h1>
+    <div className="grid grid-3" style={{marginTop:12}}>
+      {blogs.map(b=>(
+        <div key={b.slug} className="card">
+          <div className="body">
+            <h3>{b.title}</h3>
+            <p style={{opacity:.8}}>{b.excerpt}</p>
+            <Link className="btn" to={`/blog/${b.slug}`}>Read</Link>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+}
+
+
+import React, { useEffect, useState } from 'react'
+import { cart } from '../utils/storage.js'
+
+export default function Cart(){
+  const [items,setItems]=useState(cart.get())
+  const total = items.reduce((s,i)=>s+i.price*(i.qty||1),0)
+  useEffect(()=>{
+    const onFocus=()=>setItems(cart.get())
+    window.addEventListener('focus',onFocus)
+    return ()=>window.removeEventListener('focus',onFocus)
+  },[])
+  const updateQty = (id,qty)=>{
+    const arr = items.map(i=> i.id===id ? {...i, qty:Math.max(1,qty)} : i )
+    cart.set(arr); setItems(arr)
+  }
+  const remove = id => { const arr = items.filter(i=>i.id!==id); cart.set(arr); setItems(arr) }
+  return <div className="container" style={{padding:'24px 0'}}>
+    <h1>Your Cart</h1>
+    {items.length===0 ? <p>No items yet.</p> : (
+      <div className="card"><div className="body">
+        {items.map(i=>(
+          <div key={i.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 0',borderBottom:'1px solid #eee'}}>
+            <div style={{flex:2}}>{i.name}</div>
+            <div style={{flex:1}}>${i.price}</div>
+            <div style={{flex:1}}><input type="number" min="1" value={i.qty||1} onChange={e=>updateQty(i.id, parseInt(e.target.value||'1'))}/></div>
+            <div style={{flex:1}}><button className="btn" onClick={()=>remove(i.id)}>Remove</button></div>
+          </div>
+        ))}
+        <h3 style={{textAlign:'right'}}>Total: ${total.toFixed(2)}</h3>
+        <p>Checkout is disabled for now. Use <strong>Request a Quote</strong> or the <strong>Configurator</strong> to send your custom order.</p>
+      </div></div>
+    )}
+  </div>
+}
+
+
+import React, { useMemo, useState } from 'react'
+import QRCode from 'qrcode'
+import jsPDF from 'jspdf'
+
+const materials = [
+  {name:'Cedar', multiplier:1.0},
+  {name:'Redwood', multiplier:1.15},
+  {name:'Composite', multiplier:1.35},
+  {name:'Painted', multiplier:1.2},
+]
+const colors = ['Natural','Charcoal','White','Sage']
+
+export default function Configurator(){
+  const [length,setLength]=useState(48)
+  const [width,setWidth]=useState(24)
+  const [height,setHeight]=useState(24)
+  const [material,setMaterial]=useState('Cedar')
+  const [color,setColor]=useState('Natural')
+
+  const base = 150
+  const price = useMemo(()=>{
+    const volume = (length*width*height)/1728 // cubic feet approx
+    const m = materials.find(m=>m.name===material)?.multiplier || 1
+    return Math.max(99, Math.round((base + volume*2.5) * m))
+  },[length,width,height,material])
+
+  const colorFill = {
+    'Natural':'#c28c5b','Charcoal':'#444','White':'#fafafa','Sage':'#9bbf8a'
+  }[color] || '#c28c5b'
+
+  const makePDF = async () => {
+    const doc = new jsPDF()
+    doc.setFontSize(18)
+    doc.text('Custom Planter Configuration', 14, 18)
+    doc.setFontSize(12)
+    doc.text(`Size: ${length} x ${width} x ${height} in`, 14, 30)
+    doc.text(`Material: ${material}`, 14, 38)
+    doc.text(`Color: ${color}`, 14, 46)
+    doc.text(`Price (estimate): $${price}`, 14, 54)
+    // Draw simple box
+    doc.setFillColor(200,200,200)
+    doc.rect(130, 20, 60, 40, 'F')
+    // QR code linking back to site with query
+    const params = new URLSearchParams({length,width,height,material,color,price}).toString()
+    const url = (import.meta.env.VITE_DOMAIN || 'https://portarthurplanters.com') + '/customize?' + params
+    const dataUrl = await QRCode.toDataURL(url)
+    doc.addImage(dataUrl, 'PNG', 150, 70, 40, 40)
+    doc.save('planter-config.pdf')
+  }
+
+  return <div className="container" style={{padding:'24px 0'}}>
+    <h1>Build Your Own Planter</h1>
+    <div className="grid grid-2" style={{marginTop:12}}>
+      <div className="card"><div className="body">
+        <label>Length (in)<input type="number" value={length} min="12" max="120" onChange={e=>setLength(parseInt(e.target.value||'0'))}/></label>
+        <label>Width (in)<input type="number" value={width} min="12" max="60" onChange={e=>setWidth(parseInt(e.target.value||'0'))}/></label>
+        <label>Height (in)<input type="number" value={height} min="12" max="48" onChange={e=>setHeight(parseInt(e.target.value||'0'))}/></label>
+        <label>Material<select value={material} onChange={e=>setMaterial(e.target.value)}>{materials.map(m=><option key={m.name} value={m.name}>{m.name}</option>)}</select></label>
+        <label>Color<select value={color} onChange={e=>setColor(e.target.value)}>{colors.map(c=><option key={c}>{c}</option>)}</select></label>
+        <div className="mini-steps"><span className="active"></span><span className="active"></span><span></span></div>
+        <h3>Estimated Price: ${price}</h3>
+        <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+          <button className="btn" onClick={makePDF}>Save as PDF</button>
+          <form method="POST" action={import.meta.env.VITE_FORMSPREE || ''}>
+            <input type="hidden" name="_subject" value="Configurator Quote Request"/>
+            <input type="hidden" name="_next" value="/thank-you"/>
+            <input type="hidden" name="length" value={length}/>
+            <input type="hidden" name="width" value={width}/>
+            <input type="hidden" name="height" value={height}/>
+            <input type="hidden" name="material" value={material}/>
+            <input type="hidden" name="color" value={color}/>
+            <input type="hidden" name="price" value={price}/>
+            <button className="btn secondary" type="submit">Request a Quote</button>
+          </form>
+        </div>
+      </div></div>
+      <div className="card"><div className="body">
+        <h3>Preview</h3>
+        <svg viewBox="0 0 400 240" style={{width:'100%',height:260}}>
+          <rect x="40" y="80" width="320" height="100" fill={colorFill} stroke="#333" />
+          <rect x="40" y="60" width="320" height="20" fill="#333" opacity="0.15" />
+          <rect x="60" y="100" width="280" height="60" fill="#000" opacity="0.05" />
+        </svg>
+        <p style={{opacity:.7}}>Illustration for reference. Final wood grain will vary.</p>
+      </div></div>
+    </div>
+  </div>
+}
+
+
+import React from 'react'
+
+export default function Contact(){
+  const FORMSPREE = import.meta.env.VITE_FORMSPREE || ''
+  const phone = import.meta.env.VITE_PHONE || '8507438960'
+  const email = import.meta.env.VITE_EMAIL || 'joserosa@portarthurplanters.com'
+  return <div className="container" style={{padding:'24px 0'}}>
+    <h1>Contact Us</h1>
+    <div className="grid grid-2" style={{marginTop:12}}>
+      <div className="card"><div className="body">
+        <form method="POST" action={FORMSPREE}>
+          <input type="hidden" name="_subject" value="Website Contact"/>
+          <input type="hidden" name="_next" value="/thank-you"/>
+          <label>Name<input name="name" required/></label>
+          <label>Email<input type="email" name="email" required/></label>
+          <label>Phone<input name="phone"/></label>
+          <label>Message<textarea name="message" rows="4" required/></label>
+          <button className="btn" type="submit">Send</button>
+        </form>
+        <p style={{marginTop:12}}>Call: <a href={`tel:${phone}`}>{phone}</a><br/>Email: <a href={`mailto:${email}`}>{email}</a></p>
+      </div></div>
+      <div className="card"><div className="body">
+        <h3>We’re Local to Port Arthur, TX</h3>
+        <iframe className="map-embed" loading="lazy"
+          src="https://www.google.com/maps?q=Port+Arthur,TX&output=embed"
+          title="Port Arthur, TX Map"></iframe>
+      </div></div>
+    </div>
+  </div>
+}
+
+
+import React from 'react'
+import faqs from '../data/faqs.json'
+
+export default function FAQ(){
+  return <div className="container" style={{padding:'24px 0'}}>
+    <h1>FAQ</h1>
+    <div className="grid" style={{marginTop:12}}>
+      {faqs.map((f,i)=>(
+        <div key={i} className="card"><div className="body">
+          <h3>{f.q}</h3>
+          <p>{f.a}</p>
+        </div></div>
+      ))}
+    </div>
+  </div>
+}
+
+
+import React from 'react'
+
+export default function Gallery(){
+  const items = Array.from({length:8}).map((_,i)=>`/src/assets/hero${(i%3)+1}.svg`)
+  return <div className="container" style={{padding:'24px 0'}}>
+    <h1>Project Gallery</h1>
+    <div className="grid grid-3" style={{marginTop:12}}>
+      {items.map((src,i)=>(
+        <div key={i} className="card">
+          <img src={src} alt={"Project "+(i+1)} style={{width:'100%',height:200,objectFit:'cover'}} />
+        </div>
+      ))}
+    </div>
+  </div>
+}
+
+
+import React, { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import products from '../data/products.json'
+import testimonials from '../data/testimonials.json'
+
+const slides = ['/src/assets/hero1.svg','/src/assets/hero2.svg','/src/assets/hero3.svg']
+
+export default function Home(){
+  const [idx,setIdx]=useState(0)
+  useEffect(()=>{
+    const t=setInterval(()=>setIdx(i=>(i+1)%slides.length), 3500)
+    return ()=>clearInterval(t)
+  },[])
+
+  const featured = products.slice(0,3)
+
+  return <div>
+    <section className="hero">
+      <div className="hero-slide" style={{background:`center/cover url(${slides[idx]})`}}>
+        <div className="overlay"></div>
+        <div className="container content">
+          <h1 style={{fontSize:40,margin:'0 0 12px'}}>Custom Raised Planter Boxes</h1>
+          <p style={{maxWidth:560,fontSize:18,opacity:.95}}>Handcrafted in Port Arthur, TX — Cedar, Redwood, Composite, and Painted finishes. Local delivery available.</p>
+          <div style={{display:'flex',gap:10,marginTop:16}}>
+            <Link className="btn" to="/shop">Shop Now</Link>
+            <Link className="btn secondary" to="/customize">Build Your Own</Link>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section className="container" style={{padding:'28px 0'}}>
+      <h2>Featured Planters</h2>
+      <div className="grid grid-3" style={{marginTop:12}}>
+        {featured.map(p => (
+          <div className="card" key={p.id}>
+            <img src={p.image} alt={p.name} style={{width:'100%',height:200,objectFit:'cover'}}/>
+            <div className="body">
+              <div className="badge">{p.material}</div>
+              <h3 style={{margin:'8px 0'}}>{p.name}</h3>
+              <p>${p.price}</p>
+              <Link className="btn" to="/shop">View</Link>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section className="container" style={{padding:'8px 0 28px'}}>
+      <h2>Before & After</h2>
+      <div className="grid grid-2" style={{marginTop:12}}>
+        <div className="card">
+          <div className="body">
+            <h4>Before</h4>
+            <div className="svg-box">Yard (Before)</div>
+          </div>
+        </div>
+        <div className="card">
+          <div className="body">
+            <h4>After</h4>
+            <div className="svg-box">Planters Installed (After)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section className="container" style={{padding:'8px 0 28px'}}>
+      <h2>What Customers Say</h2>
+      <div className="grid grid-3" style={{marginTop:12}}>
+        {testimonials.map((t,i)=>(
+          <div key={i} className="card">
+            <div className="body">
+              <p style={{fontStyle:'italic'}}>“{t.text}”</p>
+              <p style={{opacity:.7,marginTop:8}}>— {t.name}, {t.location}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+}
+
+
+import React, { useState } from 'react'
+
+export default function OrderTracking(){
+  const [query,setQuery]=useState('')
+  const [result,setResult]=useState(null)
+  const [loading,setLoading]=useState(false)
+
+  const fetchStatus = async () => {
+    setLoading(true); setResult(null)
+    try{
+      const url = '/api/order-status?' + (query.includes('@') ? 'email=' + encodeURIComponent(query) : 'id=' + encodeURIComponent(query))
+      const res = await fetch(url)
+      const data = await res.json()
+      if(!res.ok) throw new Error(data.error || 'Error')
+      setResult(data)
+    }catch(e){
+      setResult({error: 'Order not found'})
+    }finally{ setLoading(false) }
+  }
+
+  return <div className="container" style={{padding:'24px 0'}}>
+    <h1>Order Tracking</h1>
+    <div className="card"><div className="body">
+      <input placeholder="Enter Order ID or Email" value={query} onChange={e=>setQuery(e.target.value)} />
+      <button className="btn" onClick={fetchStatus} disabled={!query || loading}>{loading?'Loading...':'Check Status'}</button>
+      {result && <div style={{marginTop:12}}>
+        {result.error ? <p style={{color:'crimson'}}>{result.error}</p> : <>
+          <p><strong>Status:</strong> {result.status}</p>
+          {result.eta && <p><strong>Estimated completion:</strong> {new Date(result.eta).toLocaleDateString()}</p>}
+          <p style={{opacity:.7}}>Thank you for your order! Contact us anytime if you have questions.</p>
+        </>}
+      </div>}
+    </div></div>
+  </div>
+}
+
+
+import React from 'react'
+import { useParams, Link } from 'react-router-dom'
+import blogs from '../data/blogs.json'
+
+export default function Post(){
+  const { slug } = useParams()
+  const post = blogs.find(b=>b.slug===slug)
+  if(!post) return <div className="container" style={{padding:'24px 0'}}><p>Post not found.</p></div>
+  return <div className="container" style={{padding:'24px 0'}}>
+    <Link to="/blog">← Back</Link>
+    <h1>{post.title}</h1>
+    <p style={{whiteSpace:'pre-wrap'}}>{post.content}</p>
+  </div>
+}
+
+
+import React, { useState } from 'react'
+import data from '../data/products.json'
+import { cart } from '../utils/storage.js'
+
+export default function Shop(){
+  const [q,setQ]=useState('')
+  const [material,setMaterial]=useState('All')
+  const products = data.filter(p => (material==='All' || p.material===material) && p.name.toLowerCase().includes(q.toLowerCase()))
+  return <div className="container" style={{padding:'24px 0'}}>
+    <h1>Shop Planter Boxes</h1>
+    <div className="grid grid-3" style={{marginTop:12}}>
+      <div className="card" style={{gridColumn:'1/-1'}}>
+        <div className="body" style={{display:'flex',gap:12,flexWrap:'wrap'}}>
+          <input placeholder="Search" value={q} onChange={e=>setQ(e.target.value)} />
+          <select value={material} onChange={e=>setMaterial(e.target.value)}>
+            {['All','Cedar','Redwood','Composite','Painted'].map(m=><option key={m}>{m}</option>)}
+          </select>
+        </div>
+      </div>
+      {products.map(p=> (
+        <div key={p.id} className="card">
+          <img src={p.image} alt={p.name} style={{width:'100%',height:200,objectFit:'cover'}}/>
+          <div className="body">
+            <div className="badge">{p.material}</div>
+            <h3>{p.name}</h3>
+            <p>${p.price}</p>
+            <button className="btn" onClick={()=>{ cart.add({id:p.id,name:p.name,price:p.price}); alert('Added to cart'); }}>Add to Cart</button>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+}
+
+
+import React from 'react'
+import { Link } from 'react-router-dom'
+
+export default function ThankYou(){
+  return <div className="container" style={{padding:'24px 0',textAlign:'center'}}>
+    <h1>Thank You! 🌿</h1>
+    <p>Your message was sent successfully. We’ll respond within 24 hours.</p>
+    <div style={{display:'flex',gap:10,justifyContent:'center',marginTop:12}}>
+      <Link to="/" className="btn">Back to Home</Link>
+      <Link to="/shop" className="btn secondary">Shop Planters</Link>
+    </div>
+  </div>
+}
+
+const KEY_CART = 'pap_cart_v1';
+const KEY_PRODUCTS = 'pap_products_v1';
+const KEY_SETTINGS = 'pap_settings_v1';
+const KEY_ORDERS = 'pap_orders_v1';
+
+export const load = (k, def) => {
+  try { return JSON.parse(localStorage.getItem(k)) ?? def } catch { return def }
+}
+export const save = (k, v) => localStorage.setItem(k, JSON.stringify(v))
+
+export const cart = {
+  get: () => load(KEY_CART, []),
+  set: v => save(KEY_CART, v),
+  add: (item) => {
+    const c = load(KEY_CART, [])
+    const idx = c.findIndex(x => x.id===item.id)
+    if(idx>=0){ c[idx].qty += item.qty||1 } else { c.push({...item, qty:item.qty||1}) }
+    save(KEY_CART, c)
+  },
+  clear: () => save(KEY_CART, [])
+}
+
+export const productsStore = {
+  get: () => load(KEY_PRODUCTS, null),
+  set: v => save(KEY_PRODUCTS, v)
+}
+
+export const settingsStore = {
+  get: () => load(KEY_SETTINGS, null),
+  set: v => save(KEY_SETTINGS, v)
+}
+
+export const ordersStore = {
+  get: () => load(KEY_ORDERS, []),
+  set: v => save(KEY_ORDERS, v)
+}
